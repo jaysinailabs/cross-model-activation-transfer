@@ -1,6 +1,6 @@
 # H1 Final Result Validation
 
-- result files: 22 / 21
+- result files: 22 / 22
 - direction filter: `fwd`
 - expected n: 396
 - expected clean eval hash: `504e077cf17433e22967c86e98d321532d4e803dbe24d96af14c7e8ecdd0dcbb`
@@ -13,7 +13,6 @@
 
 ## Warnings
 
-- `extra_result_files_present`
 - `shuffle_self_fallback:h1_shuffled_translation_fwd_seed123_alpha1p0.json`
 - `shuffle_self_fallback:h1_shuffled_translation_fwd_seed42_alpha1p0.json`
 - `shuffle_self_fallback:h1_shuffled_translation_fwd_seed456_alpha1p0.json`

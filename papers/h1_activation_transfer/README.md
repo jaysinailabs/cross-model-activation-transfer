@@ -10,21 +10,20 @@ result files, validation scripts, and reproducibility material.
 
 ## Scope
 
-H1 asks whether model-to-model communication through translated hidden
-activations can outperform natural-language relay.
-
-The current evidence suggests a negative result in the tested setting:
+The original experiment compared activation transfer with natural-language
+relay. The revised analysis asks how many baseline answer-containment hits
+survive replacement on the same prompts.
 
 - model pair: Pythia-160M -> Pythia-410M
 - task: multi-hop reasoning
 - injection depth: about 67 percent
-- method: sequence-level activation translation and inference-time injection
-- finding: translation directions are learnable, but injected activations do not
-  outperform natural-language relay or no-inject baselines
+- method: a single linear layer (768 to 1024, with bias) translates sender states during prompt processing
+- finding: uncorrected replacement retains none of the 35 baseline hits.
+  Norm correction retains two per run on average.
 
 ## Included Files
 
-- `protocol/final_protocol.md`: Frozen protocol for the clean reruns.
+- `protocol/final_protocol.md`: Documented protocol for the clean reruns.
 - `protocol/experiment_matrix.md`: Final experiment conditions and required
   outputs.
 - `protocol/metrics.md`: Metric definitions and reporting rules.
@@ -46,6 +45,10 @@ The current evidence suggests a negative result in the tested setting:
   McNemar-style counts.
 - `scripts/build_metric_disagreement_audit.py`: Builds a manual audit table for
   metric disagreements.
+- `scripts/preservation_analysis.py`: Recomputes hit inventories, prompt-level
+  intervals and strict-subset contrasts. See the root README for commands.
+- `scripts/decoding_audit.py`: Checks gold trigrams against receiver prompts
+  and groups containment hits by answer length. See the root README for usage.
 - `scripts/generate_figures.py`: Regenerates paper figures from locked result
   summaries when manuscript assets are available.
 - `src/rosetta/experiments/phase1/h1_final_runner.py`: Unified clean-rerun

@@ -6,15 +6,19 @@ task metrics are computed from the final clean-eval result JSON files.
 
 ## Source Files
 
-- `results/phase1/m6_training_summary.json`
-- `results/phase1/m6_norm_analysis.json`
+- `papers/h1_activation_transfer/results/translation_metrics.json` (recorded forward scores)
 - `papers/h1_activation_transfer/results/final/*.json`
 
 ## M6 Translation Training Summary
 
-The primary paper direction is Pythia-160M -> Pythia-410M. The corrected M6
-linear translation layers were trained with L2-normalized receiver activations
-as targets.
+The [original M6 summary](https://github.com/jaysinailabs/cross-model-activation-transfer/blob/6ce8afb1d1e608bb5c919b34aa3f1c7848a0a865/papers/h1_activation_transfer/appendix/translation_quality.md#L13-L24)
+reports linear translators trained against L2-normalized receiver activations.
+For Pythia-160M to Pythia-410M, the [linear layer](../../../src/rosetta/translation/translation_layer.py)
+computes `z = Wx + b` with 768 input and 1024 output dimensions. The 18
+forward runs that use a translator reference the M6 checkpoint for the
+corresponding seed, six runs per seed. The result files omit the inference
+input-normalization flag. The offline scores below do not specify the scoring
+split or whether the unit scored was a text or a token position.
 
 | Direction | Seed | R2(norm) | Cosine(norm) | R2(raw) | Cosine(raw) | Val loss reduction |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

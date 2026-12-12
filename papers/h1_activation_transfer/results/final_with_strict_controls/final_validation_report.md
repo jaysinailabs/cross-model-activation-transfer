@@ -1,6 +1,6 @@
 # H1 Final Result Validation
 
-- result files: 25 / 24
+- result files: 25 / 25
 - direction filter: `fwd`
 - expected n: 396
 - strict matched expected n: 383
@@ -14,7 +14,6 @@
 
 ## Warnings
 
-- `extra_result_files_present`
 - `shuffle_self_fallback:h1_shuffled_translation_fwd_seed123_alpha1p0.json`
 - `shuffle_self_fallback:h1_shuffled_translation_fwd_seed42_alpha1p0.json`
 - `shuffle_self_fallback:h1_shuffled_translation_fwd_seed456_alpha1p0.json`

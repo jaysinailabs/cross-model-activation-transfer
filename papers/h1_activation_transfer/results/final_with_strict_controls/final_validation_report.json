@@ -1,7 +1,7 @@
 {
   "summary": {
     "n_files": 25,
-    "expected_files": 24,
+    "expected_files": 25,
     "direction_filter": "fwd",
     "expected_n": 396,
     "strict_matched_expected_n": 383,
@@ -11,7 +11,6 @@
     ],
     "blocking": [],
     "warnings": [
-      "extra_result_files_present",
       "shuffle_self_fallback:h1_shuffled_translation_fwd_seed123_alpha1p0.json",
       "shuffle_self_fallback:h1_shuffled_translation_fwd_seed42_alpha1p0.json",
       "shuffle_self_fallback:h1_shuffled_translation_fwd_seed456_alpha1p0.json"
@@ -20,12 +19,7 @@
     "ready_for_external_audit": true
   },
   "missing_runs": [],
-  "extra_runs": [
-    {
-      "condition": "zero_replacement",
-      "seed": null
-    }
-  ],
+  "extra_runs": [],
   "per_run": [
     {
       "file": "h1_additive_fwd_seed123.json",
