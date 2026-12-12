@@ -1,0 +1,139 @@
+{
+  "clean_eval_sha256": "504e077cf17433e22967c86e98d321532d4e803dbe24d96af14c7e8ecdd0dcbb",
+  "tokenizer_sha256": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624",
+  "gold_encoding": "One ASCII space followed by the original gold, without special tokens",
+  "prompt_count_per_mode": 396,
+  "gold_token_length_histogram": {
+    "1": 124,
+    "2": 124,
+    "3": 74,
+    "4": 32,
+    "5": 26,
+    "6": 5,
+    "7": 10,
+    "10": 1
+  },
+  "prompt_lengths_checked_across_runs": 9861,
+  "trigram_collisions_by_prompt": {
+    "full_input": {
+      "internal": 148,
+      "immediate_continuation": 152
+    },
+    "nl_relay": {
+      "internal": 0,
+      "immediate_continuation": 0
+    }
+  },
+  "word_boundary_containment_by_evaluation": {
+    "additive": {
+      "1-2_tokens": {
+        "hits": 110,
+        "evaluations": 744
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 444
+      }
+    },
+    "b_to_b_self_inject": {
+      "1-2_tokens": {
+        "hits": 35,
+        "evaluations": 248
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 148
+      }
+    },
+    "best_alpha": {
+      "1-2_tokens": {
+        "hits": 58,
+        "evaluations": 744
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 444
+      }
+    },
+    "nl_relay": {
+      "1-2_tokens": {
+        "hits": 30,
+        "evaluations": 248
+      },
+      "3+_tokens": {
+        "hits": 3,
+        "evaluations": 148
+      }
+    },
+    "no_inject": {
+      "1-2_tokens": {
+        "hits": 35,
+        "evaluations": 248
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 148
+      }
+    },
+    "replace": {
+      "1-2_tokens": {
+        "hits": 3,
+        "evaluations": 744
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 444
+      }
+    },
+    "same_norm_random": {
+      "1-2_tokens": {
+        "hits": 0,
+        "evaluations": 744
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 444
+      }
+    },
+    "scale_corrected": {
+      "1-2_tokens": {
+        "hits": 9,
+        "evaluations": 744
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 444
+      }
+    },
+    "shuffled_translation": {
+      "1-2_tokens": {
+        "hits": 7,
+        "evaluations": 744
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 444
+      }
+    },
+    "zero_replacement": {
+      "1-2_tokens": {
+        "hits": 1,
+        "evaluations": 248
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 148
+      }
+    },
+    "shuffled_translation_strict_matched": {
+      "1-2_tokens": {
+        "hits": 6,
+        "evaluations": 717
+      },
+      "3+_tokens": {
+        "hits": 0,
+        "evaluations": 432
+      }
+    }
+  }
+}

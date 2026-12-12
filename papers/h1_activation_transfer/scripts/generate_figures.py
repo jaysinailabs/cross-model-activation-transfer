@@ -10,6 +10,10 @@ from typing import Iterable
 import matplotlib
 
 matplotlib.use("Agg")
+matplotlib.rcParams.update({
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+})
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -142,6 +146,17 @@ def read_condition_summary(results_dir: Path, strict_summary_dir: Path) -> pd.Da
 
 def read_pairwise(combined_comparisons_dir: Path) -> pd.DataFrame:
     path = combined_comparisons_dir / "final_pairwise_comparisons_by_condition.csv"
+    ensure_required([path])
+    return pd.read_csv(path)
+
+
+def read_clustered(results_dir: Path) -> pd.DataFrame:
+    """Per-prompt clustered intervals from ``preservation_analysis.py``.
+
+    These are the intervals the paper reports, so the delta figures use them in
+    preference to the pooled run-by-sample intervals in the pairwise CSV.
+    """
+    path = results_dir / "preservation_analysis_clustered_by_condition.csv"
     ensure_required([path])
     return pd.read_csv(path)
 
@@ -281,162 +296,59 @@ def plot_method_diagram(output_dir: Path) -> dict[str, str]:
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    add_box(
-        ax,
-        0.04,
-        0.64,
-        0.14,
-        0.16,
-        "Task prompt\ncontext + question",
-        facecolor="#f4f4f4",
-        fontsize=9,
-    )
-    add_box(
-        ax,
-        0.24,
-        0.66,
-        0.16,
-        0.18,
-        "Sender\nPythia-160M\nlayer 8",
-        facecolor="#d9e7f7",
-        fontsize=9,
-        fontweight="bold",
-    )
-    add_box(
-        ax,
-        0.47,
-        0.67,
-        0.13,
-        0.16,
-        "Linear\ntranslator\n160M -> 410M",
-        facecolor="#fde3c2",
-        fontsize=9,
-        fontweight="bold",
-    )
-    add_box(
-        ax,
-        0.69,
-        0.66,
-        0.18,
-        0.18,
-        "Receiver\nPythia-410M\nlayer 16 injection",
-        facecolor="#dff0d8",
-        fontsize=9,
-        fontweight="bold",
-    )
-    add_box(
-        ax,
-        0.91,
-        0.68,
-        0.06,
-        0.13,
-        "Answer",
-        facecolor="#f4f4f4",
-        fontsize=9,
-    )
+    neutral = "#f4f4f4"
+    sender = "#d9e7f7"
+    receiver = "#dff0d8"
 
-    add_arrow(ax, (0.18, 0.72), (0.24, 0.75))
-    add_arrow(ax, (0.40, 0.75), (0.47, 0.75))
-    add_arrow(ax, (0.60, 0.75), (0.69, 0.75), color=PALETTE["transfer"])
-    add_arrow(ax, (0.87, 0.75), (0.91, 0.75))
+    def stage(left: float, right: float, y: float, label: str, fill: str) -> None:
+        # Use the outer box edges for alignment and arrow placement.
+        pad = 0.02
+        add_box(
+            ax, left + pad, y - 0.05, right - left - 2 * pad, 0.10, label,
+            facecolor=fill, fontsize=11,
+        )
 
+    transfer_y, relay_y, baseline_y = 0.755, 0.465, 0.21
+    for y, title in (
+        (0.965, "Activation transfer"),
+        (0.60, "Natural-language relay"),
+        (0.34, "No injection"),
+    ):
+        ax.text(0.012, y, title, fontsize=12, fontweight="bold", va="center")
+
+    prompt = "Full prompt\ncontext + question"
+    stage(0.012, 0.195, transfer_y, prompt, neutral)
+    stage(0.24, 0.415, transfer_y, "Pythia-160M\nlayer 8 output", sender)
+    stage(0.46, 0.61, transfer_y, "Linear layer\n768 to 1024", "#fde3c2")
+    stage(0.655, 0.853, transfer_y, "Pythia-410M\ninject at layer 16", receiver)
+    add_arrow(ax, (0.195, transfer_y), (0.24, transfer_y))
+    add_arrow(ax, (0.415, transfer_y), (0.46, transfer_y))
+    add_arrow(ax, (0.61, transfer_y), (0.655, transfer_y), color=PALETTE["transfer"])
+
+    # Both frozen models read the original prompt during activation transfer.
+    ax.plot([0.1035, 0.1035, 0.754], [0.825, 0.89, 0.89], color="#333333", lw=1.4)
+    add_arrow(ax, (0.754, 0.897), (0.754, 0.825))
+    ax.text(0.43, 0.91, "Same prompt to receiver", ha="center", va="bottom", fontsize=10)
+
+    stage(0.012, 0.195, relay_y, "Context only", neutral)
+    stage(0.24, 0.415, relay_y, "Pythia-160M\nwrites relay", sender)
+    stage(0.46, 0.61, relay_y, "Relay text", "#e4f2df")
+    stage(0.655, 0.853, relay_y, "Pythia-410M\nreads relay + question", receiver)
+    for left, right in ((0.195, 0.24), (0.415, 0.46), (0.61, 0.655)):
+        add_arrow(ax, (left, relay_y), (right, relay_y), color=PALETTE["relay"])
+
+    stage(0.012, 0.195, baseline_y, prompt, neutral)
+    stage(0.655, 0.853, baseline_y, "Pythia-410M\nreceiver only", receiver)
+    add_arrow(ax, (0.195, baseline_y), (0.655, baseline_y))
+    for y in (transfer_y, relay_y, baseline_y):
+        stage(0.898, 0.988, y, "Output", neutral)
+        add_arrow(ax, (0.853, y), (0.898, y))
+
+    ax.text(0.012, 0.052, "Injection controls", fontsize=11, fontweight="bold", va="center")
     ax.text(
-        0.635,
-        0.82,
-        "translated hidden states",
-        ha="center",
-        va="bottom",
-        fontsize=9,
-        color=PALETTE["transfer"],
-    )
-
-    add_box(
-        ax,
-        0.24,
-        0.30,
-        0.16,
-        0.13,
-        "Sender\ntext relay",
-        facecolor="#e4f2df",
-        fontsize=9,
-    )
-    add_box(
-        ax,
-        0.51,
-        0.30,
-        0.18,
-        0.13,
-        "Receiver reads\nrelay + question",
-        facecolor="#e4f2df",
-        fontsize=9,
-    )
-    add_arrow(ax, (0.18, 0.68), (0.25, 0.41), color=PALETTE["relay"])
-    add_arrow(ax, (0.40, 0.365), (0.51, 0.365), color=PALETTE["relay"])
-    add_arrow(
-        ax,
-        (0.69, 0.365),
-        (0.91, 0.72),
-        color=PALETTE["relay"],
-        connectionstyle="arc3,rad=-0.18",
-    )
-    ax.text(
-        0.48,
-        0.45,
-        "natural-language relay baseline",
-        ha="center",
-        va="bottom",
-        fontsize=9,
-        color=PALETTE["relay"],
-    )
-
-    add_box(
-        ax,
-        0.04,
-        0.09,
-        0.18,
-        0.12,
-        "No injection\nreceiver baseline",
-        facecolor="#eef3fb",
-        fontsize=8,
-    )
-    add_box(
-        ax,
-        0.28,
-        0.09,
-        0.18,
-        0.12,
-        "B-to-B self-inject\nhook sanity check",
-        facecolor="#eef3fb",
-        fontsize=8,
-    )
-    add_box(
-        ax,
-        0.52,
-        0.09,
-        0.18,
-        0.12,
-        "Same-norm random\nmagnitude control",
-        facecolor="#f1e8f4",
-        fontsize=8,
-    )
-    add_box(
-        ax,
-        0.76,
-        0.09,
-        0.18,
-        0.12,
-        "Shuffled translation\nsignal control",
-        facecolor="#f1e8f4",
-        fontsize=8,
-    )
-    ax.text(
-        0.49,
-        0.24,
-        "Controls separate hook correctness, vector magnitude, and transferred-signal specificity.",
-        ha="center",
-        va="center",
-        fontsize=9,
-        color="#333333",
+        0.218, 0.052,
+        "Self-injection    /    Same-norm random    /    Zero replacement    /    Shuffled translation",
+        fontsize=10.5, va="center", color="#333333",
     )
 
     fig.tight_layout()
@@ -461,7 +373,13 @@ def plot_boundary_summary(summary: pd.DataFrame, output_dir: Path) -> dict[str, 
         linewidth=0.5,
     )
     ax.set_xticks(x)
-    ax.set_xticklabels(condition_labels(plot_df["condition"]), rotation=0, ha="center")
+    ax.set_xticklabels(
+        condition_labels(plot_df["condition"]),
+        rotation=28,
+        ha="right",
+        fontsize=8,
+        rotation_mode="anchor",
+    )
     ax.set_ylabel("Word-boundary answer containment (%)")
     ax.set_title("Final clean-eval performance by condition")
     ax.set_ylim(0, max(6.5, plot_df["score_pct"].max() + 1.0))
@@ -489,8 +407,8 @@ def plot_delta(
 
     y = np.arange(len(plot_df))
     x = 100.0 * plot_df["delta_mean"].to_numpy()
-    low = 100.0 * plot_df["ci95_low_pooled"].to_numpy()
-    high = 100.0 * plot_df["ci95_high_pooled"].to_numpy()
+    low = 100.0 * plot_df["ci90_low"].to_numpy()
+    high = 100.0 * plot_df["ci90_high"].to_numpy()
     xerr = np.vstack([x - low, high - x])
     colors = [CONDITION_COLORS.get(c, PALETTE["neutral"]) for c in plot_df["condition"]]
 
@@ -509,7 +427,10 @@ def plot_delta(
     ax.scatter(x, y, s=58, color=colors, edgecolor="#333333", linewidth=0.6, zorder=2)
     ax.set_yticks(y)
     ax.set_yticklabels(condition_labels(plot_df["condition"]))
-    ax.set_xlabel("Paired delta in word-boundary containment (percentage points)")
+    ax.set_xlabel(
+        "Paired delta in word-boundary containment (percentage points)\n"
+        "error bars: per-prompt clustered 90% intervals"
+    )
     ax.set_title(title)
     ax.grid(axis="x", color="#d8d8d8", linewidth=0.7, alpha=0.7)
     ax.set_axisbelow(True)
@@ -555,8 +476,7 @@ def plot_norm_mismatch(norms: pd.DataFrame, output_dir: Path) -> dict[str, str]:
     ax.set_xticklabels(condition_labels(plot_df["condition"]))
     ax.set_yscale("log")
     ax.set_ylabel("Mean L2 norm (log scale)")
-    ax.set_title("Activation norm scale mismatch")
-    ax.legend(frameon=False, ncols=1)
+    ax.legend(frameon=False, ncols=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
     style_axes(ax)
     fig.tight_layout()
     return save_figure(fig, output_dir, "fig04_activation_norm_mismatch")
@@ -604,8 +524,8 @@ def write_manifest(output_dir: Path, entries: list[dict[str, str]]) -> None:
     purposes = {
         "fig00_method_diagram": "Method overview showing sender, translator, receiver injection point, relay baseline, and controls.",
         "fig01_boundary_contains_by_condition": "Main condition-level performance overview on the locked clean-eval set.",
-        "fig02_paired_delta_vs_no_inject": "Paired word-boundary deltas against the no-injection baseline with pooled bootstrap CIs.",
-        "fig03_paired_delta_vs_nl_relay": "Paired word-boundary deltas against the natural-language relay baseline with pooled bootstrap CIs.",
+        "fig02_paired_delta_vs_no_inject": "Paired word-boundary deltas against the no-injection baseline with per-prompt clustered 90% intervals.",
+        "fig03_paired_delta_vs_nl_relay": "Paired word-boundary deltas against the natural-language relay baseline with per-prompt clustered 90% intervals.",
         "fig04_activation_norm_mismatch": "Diagnostic norm-scale comparison for activation-transfer variants.",
         "fig05_metric_disagreement_audit": "Audit labels for legacy contains versus word-boundary metric disagreements.",
     }
@@ -626,7 +546,8 @@ def write_manifest(output_dir: Path, entries: list[dict[str, str]]) -> None:
 def main() -> None:
     args = parse_args()
     summary = read_condition_summary(args.results_dir, args.strict_summary_dir)
-    pairwise = read_pairwise(args.combined_comparisons_dir)
+    read_pairwise(args.combined_comparisons_dir)  # presence check only
+    pairwise = read_clustered(args.results_dir)
     audit_counts = read_audit_counts(args.results_dir)
     norm_diagnostics = read_norm_diagnostics(args.results_dir)
 

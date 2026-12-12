@@ -12,7 +12,12 @@ EXPECTED_N = 396
 STRICT_MATCHED_N = 383
 STRICT_MATCHED_EXCLUDED_SINGLETONS = 13
 EXPECTED_SEEDS = (42, 123, 456)
-DETERMINISTIC_CONDITIONS = ("no_inject", "nl_relay", "b_to_b_self_inject")
+DETERMINISTIC_CONDITIONS = (
+    "no_inject",
+    "nl_relay",
+    "b_to_b_self_inject",
+    "zero_replacement",
+)
 SEEDED_CONDITIONS = (
     "additive",
     "replace",

@@ -12,7 +12,9 @@ fail on the A0-narrow-scope tree.
 from __future__ import annotations
 
 import importlib.util
+from collections import Counter
 from pathlib import Path
+from runpy import run_path
 
 import pytest
 
@@ -112,3 +114,34 @@ def test_controls_alias_expands_to_all_four_lower_bound_conditions():
             f"--conditions controls must include {required!r} "
             f"(implemented in dispatch but missing from _CONTROL_CONDITIONS)"
         )
+
+
+def test_final_validator_expects_zero_replacement_control():
+    validator = run_path("papers/h1_activation_transfer/scripts/validate_final_results.py")
+    assert ("zero_replacement", None) in validator["expected_run_keys"]()
+
+
+def test_archived_shuffle_donors_match_length_and_exclude_singletons():
+    """Check the actual assignments behind the strict comparison in Appendix A."""
+    root = Path(__file__).resolve().parents[1] / "papers/h1_activation_transfer"
+    validator = run_path(str(root / "scripts/validate_final_results.py"))
+    results = root / "results"
+    runs = validator["load_results"]([results / "final", results / "final_strict_controls"])
+    by_key = {validator["actual_run_key"](run): run["per_sample"] for run in runs}
+    for seed in validator["EXPECTED_SEEDS"]:
+        full = by_key["shuffled_translation", seed]
+        strict = by_key[validator["STRICT_MATCHED_CONDITION"], seed]
+        lengths = {row["idx"]: row["prompt_len_b"] for row in full}
+        assert len(lengths) == len(full) == validator["EXPECTED_N"]
+        sizes = Counter(lengths.values())
+        matched = {idx for idx, length in lengths.items() if sizes[length] > 1}
+        assert len(matched) == len(strict) == validator["STRICT_MATCHED_N"]
+        full_donors = {row["idx"]: row["shuffle_donor_idx"] for row in full}
+        for rows, expected in ((full, set(lengths)), (strict, matched)):
+            assert {row["idx"] for row in rows} == expected
+            assert {row["shuffle_donor_idx"] for row in rows} == expected
+            for row in rows:
+                idx, donor = row["idx"], row["shuffle_donor_idx"]
+                assert donor == full_donors[idx]
+                assert lengths[donor] == row["prompt_len_b"] == lengths[idx]
+                assert (donor == idx) == row["shuffle_self_fallback"] == (idx not in matched)

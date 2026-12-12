@@ -33,8 +33,8 @@ Follow-up to `internal_audit.md`.
 
 ## Current Validation Status
 
-- Main final directory: 21 / 21 expected files, blocking checks pass.
-- Final plus strict matched controls: 24 / 24 expected files, blocking checks pass.
+- The main final directory contains all 22 required forward runs, including zero replacement.
+- Adding the three strict matched controls gives 25 of 25 required forward runs.
 - Remaining warning: original full-n `shuffled_translation` has
   `shuffle_self_fallback_count=13` for each seed. This is now documented as a
   diagnostic/appendix control; strict matched is the cleaner no-self shuffled

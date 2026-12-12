@@ -1,0 +1,45 @@
+{
+  "description": "Translation-layer quality diagnostics for the primary H1 forward direction.",
+  "direction": "fwd",
+  "model_pair": {
+    "receiver": "EleutherAI/pythia-410m",
+    "sender": "EleutherAI/pythia-160m"
+  },
+  "notes": [
+    "The M6 training summary reports a linear layer trained against L2-normalized receiver activations. The implementation uses a learned bias (768 inputs, 1024 outputs).",
+    "These are archived reconstruction diagnostics. The scoring split and granularity are undocumented. Downstream metrics are computed separately from the clean-eval predictions."
+  ],
+  "per_seed": [
+    {
+      "cosine_normalized": 0.973414,
+      "cosine_raw": 0.850938,
+      "r2_normalized": 0.881843,
+      "r2_raw": 0.031291,
+      "seed": 42,
+      "val_loss_reduction_pct": 85.37
+    },
+    {
+      "cosine_normalized": 0.973525,
+      "cosine_raw": 0.835464,
+      "r2_normalized": 0.882449,
+      "r2_raw": 0.030759,
+      "seed": 123,
+      "val_loss_reduction_pct": 84.78
+    },
+    {
+      "cosine_normalized": 0.973639,
+      "cosine_raw": 0.840831,
+      "r2_normalized": 0.884028,
+      "r2_raw": 0.032357,
+      "seed": 456,
+      "val_loss_reduction_pct": 84.57
+    }
+  ],
+  "summary": {
+    "cosine_normalized_mean": 0.973526,
+    "cosine_raw_mean": 0.842411,
+    "r2_normalized_mean": 0.882773,
+    "r2_raw_mean": 0.031469,
+    "val_loss_reduction_pct_mean": 84.91
+  }
+}
